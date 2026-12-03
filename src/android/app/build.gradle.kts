@@ -63,7 +63,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.eden.eden_emulator"
+        applicationId = "io.github.divinedoll.eva"
         minSdk = 24
         targetSdk = 36
         versionName = getGitVersion()
@@ -217,7 +217,7 @@ android {
             dimension = "version"
             minSdk = 29
             resValue("string", "app_name_suffixed", "Eden Legacy")
-            applicationId = "dev.legacy.eden_emulator"
+            applicationId = "io.github.divinedoll.eva"
 
             externalNativeBuild {
                 cmake {
