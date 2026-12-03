@@ -12,7 +12,7 @@
 {"name": "NDK y CMake", "run": "SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager; yes | $SDKM --licenses > /dev/null || true; $SDKM 'ndk;27.2.12479018' 'cmake;3.22.1'; echo ANDROID_SDK_ROOT=$ANDROID_HOME >> $GITHUB_ENV; echo ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018 >> $GITHUB_ENV"},
 {"uses": "hendrikmuhs/ccache-action@v1.2", "with": {"key": "android"}},
 {"name": "Compilar APK", "env": {"CCACHE": "true"}, "run": "bash ./.ci/android/build.sh -b RelWithDebInfo -t standard"},
-{"name": "Firmar APK", "env": {"KS_B64": "${{ secrets.EVA_KEYSTORE_B64 }}", "KS_PASS": "${{ secrets.EVA_KEYSTORE_PASS }}"}, "run": "set -e; if [ -z \"$KS_B64\" ]; then echo 'Faltan los secretos EVA_KEYSTORE_B64 y EVA_KEYSTORE_PASS'; exit 1; fi; echo \"$KS_B64\" | base64 -d > \"$RUNNER_TEMP/eva.jks\"; BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); APK=$(ls artifacts/*.apk | head -1); mkdir -p release; \"$BT/apksigner\" sign --ks \"$RUNNER_TEMP/eva.jks\" --ks-key-alias eva --ks-pass env:KS_PASS --key-pass env:KS_PASS --out release/Eva.apk \"$APK\"; \"$BT/apksigner\" verify --print-certs release/Eva.apk"},
+{"name": "Preparar APK", "run": "mkdir -p release; cp $(ls artifacts/*.apk | head -1) release/Eva.apk"},
 {"uses": "actions/upload-artifact@v4", "with": {"name": "eva-apk", "path": "release/Eva.apk", "if-no-files-found": "error"}},
 {"uses": "softprops/action-gh-release@v2", "with": {"tag_name": "v${{ github.run_number }}", "name": "Eva ${{ github.run_number }}", "files": "release/Eva.apk"}}
 ]}}
